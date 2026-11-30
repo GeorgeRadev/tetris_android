@@ -9,6 +9,7 @@ A minimal, dependency-light Tetris for Android, written in Java. The game logic 
 - Touch gestures on the board (see below)
 - Configurable rotation direction for the swipe-up gesture (chosen on the start screen)
 - Next-piece preview, score, level and best score (persisted between sessions)
+- Start screen shows the best score (bold) and last score; both are saved when a game ends or you go back to the main screen
 - Score: 100 / 300 / 500 / 800 for clearing 1 / 2 / 3 / 4 lines (no level multiplier)
 - Level increases every 10,000 points; gravity speeds up with each level (800 ms at level 1, −70 ms per level, 100 ms minimum)
 

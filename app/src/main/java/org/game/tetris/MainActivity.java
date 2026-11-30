@@ -17,15 +17,24 @@ public class MainActivity extends AppCompatActivity {
 
     public static final String PREFS = "tetris_prefs";
     public static final String KEY_ROTATE_LEFT_ON_UP = "rotate_left_on_up";
+    public static final String KEY_HIGH_SCORE = "high_score";
+    public static final String KEY_LAST_SCORE = "last_score";
+
+    private TextView bestScoreValue;
+    private TextView lastScoreValue;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        bestScoreValue = (TextView) findViewById(R.id.bestScoreValue);
+        lastScoreValue = (TextView) findViewById(R.id.lastScoreValue);
+
         ImageButton selectLeft = (ImageButton) findViewById(R.id.rotateLeftSelect);
         ImageButton selectRight = (ImageButton) findViewById(R.id.rotateRightSelect);
-        boolean rotateLeft = getSharedPreferences(PREFS, MODE_PRIVATE)
+        boolean rotateLeft = prefs
                 .getBoolean(KEY_ROTATE_LEFT_ON_UP, true);
         updateSelection(selectLeft, selectRight, rotateLeft);
         selectLeft.setOnClickListener(new OnClickListener() {
@@ -48,6 +57,15 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(MainActivity.this, GameActivity.class));
             }
         });
+    }
+
+    /** Re-reads the scores each time the screen is shown, so they update after a game. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        bestScoreValue.setText(String.valueOf(prefs.getInt(KEY_HIGH_SCORE, 0)));
+        lastScoreValue.setText(String.valueOf(prefs.getInt(KEY_LAST_SCORE, 0)));
     }
 
     /** Radio behavior: exactly one button selected at all times. */

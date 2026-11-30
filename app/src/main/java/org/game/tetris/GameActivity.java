@@ -1,6 +1,7 @@
 package org.game.tetris;
 
 import android.content.SharedPreferences;
+import android.content.SharedPreferences.Editor;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,10 +13,12 @@ import androidx.appcompat.app.AppCompatActivity;
 /** Game screen: the board in the center, controls at the bottom, scores at the top. */
 public class GameActivity extends AppCompatActivity implements BoardView.Actions {
 
-    private static final String KEY_HIGH_SCORE = "high_score";
+    static final String KEY_HIGH_SCORE = MainActivity.KEY_HIGH_SCORE;
+    static final String KEY_LAST_SCORE = MainActivity.KEY_LAST_SCORE;
 
     /** Direction of the swipe-up / top-half rotation, set from the start screen. */
     private boolean rotateLeftOnUp = true;
+    private boolean gameOverSaved = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
@@ -85,6 +88,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
             public void onClick(View v) {
                 game.startGame();
                 board.markStackChanged();
+                gameOverSaved = false;
                 sync();
                 if (!game.isGameOver()) scheduleTick();
             }
@@ -150,9 +154,19 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
         if (game.isGameOver()) {
             gameOverText.setText(getString(R.string.game_over, game.getScore()));
             gameOverOverlay.setVisibility(View.VISIBLE);
+            if (!gameOverSaved) {
+                gameOverSaved = true;
+                saveScore(KEY_HIGH_SCORE, game.getHighScore());
+                saveScore(KEY_LAST_SCORE, (int) game.getScore());
+            }
         } else {
             gameOverOverlay.setVisibility(View.GONE);
         }
+    }
+
+    private void saveScore(String key, int value) {
+        getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                .putInt(key, value).apply();
     }
 
     /** Gravity speed: 800ms at level 1, 70ms faster per level, 100ms minimum. */
@@ -174,8 +188,14 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
     @Override
     protected void onStop() {
         super.onStop();
-                getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
-                .putInt(KEY_HIGH_SCORE, game.getHighScore()).apply();
+        Editor edit = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                .putInt(KEY_HIGH_SCORE, game.getHighScore());
+        // save the running score as the last one even when the game is not
+        // over, but never overwrite a previous last score with a fresh 0
+        if (game.getScore() > 0) {
+            edit.putInt(KEY_LAST_SCORE, (int) game.getScore());
+        }
+        edit.apply();
     }
 
     @Override
