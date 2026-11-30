@@ -183,11 +183,9 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(tick);
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
+        // save here (not in onStop): the activity below resumes BEFORE this
+        // one stops, so saving in onStop would be too late for the main
+        // screen to read the fresh values.
         Editor edit = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
                 .putInt(KEY_HIGH_SCORE, game.getHighScore());
         // save the running score as the last one even when the game is not
