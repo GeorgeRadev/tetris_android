@@ -15,4 +15,7 @@
     <string name="rotate_right">Rotate right</string>
     <string name="move_left">Move left</string>
     <string name="move_right">Move right</string>
+    <string name="sound_mode">SOUND</string>
+    <string name="silent">Silent</string>
+    <string name="with_sound">With sound</string>
 </resources>

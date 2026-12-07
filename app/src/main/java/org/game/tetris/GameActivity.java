@@ -2,6 +2,7 @@ package org.game.tetris;
 
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,6 +19,12 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
 
     /** Direction of the swipe-up / top-half rotation, set from the start screen. */
     private boolean rotateLeftOnUp = true;
+    /** True when the "with sound" mode is selected, false for silent. */
+    private boolean soundOn = true;
+    /** The looping in-game music, non-null only while playing. */
+    private MediaPlayer music;
+    /** The one-shot game-over jingle, non-null only while playing. */
+    private MediaPlayer gameOverSound;
     private boolean gameOverSaved = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -51,6 +58,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
         SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         int highScore = prefs.getInt(KEY_HIGH_SCORE, 0);
         rotateLeftOnUp = prefs.getBoolean(MainActivity.KEY_ROTATE_LEFT_ON_UP, true);
+        soundOn = prefs.getBoolean(MainActivity.KEY_SOUND_ON, true);
         game = new TetrisGame();
         game.setHighScore(highScore);
 
@@ -91,10 +99,17 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
                 gameOverSaved = false;
                 sync();
                 if (!game.isGameOver()) scheduleTick();
+                if (soundOn) {
+                    startMusic();
+                }
             }
         });
 
         sync();
+
+        if (soundOn) {
+            startMusic();
+        }
     }
 
     private void bindClick(int id, OnClickListener listener) {
@@ -158,9 +173,46 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
                 gameOverSaved = true;
                 saveScore(KEY_HIGH_SCORE, game.getHighScore());
                 saveScore(KEY_LAST_SCORE, (int) game.getScore());
+                playGameOverSound();
             }
         } else {
             gameOverOverlay.setVisibility(View.GONE);
+        }
+    }
+
+    /** Starts tetris.mp3 in a loop; replaces any playing sound. */
+    private void startMusic() {
+        stopAllSounds();
+        music = MediaPlayer.create(this, R.raw.tetris);
+        if (music != null) {
+            music.setLooping(true);
+            music.start();
+        }
+    }
+
+    /** Stops the music and plays tetris_gameover.mp3 once. */
+    private void playGameOverSound() {
+        if (music != null) {
+            music.stop();
+            music.release();
+            music = null;
+        }
+        gameOverSound = MediaPlayer.create(this, R.raw.tetris_gameover);
+        if (gameOverSound != null) {
+            gameOverSound.start();
+        }
+    }
+
+    private void stopAllSounds() {
+        if (music != null) {
+            music.stop();
+            music.release();
+            music = null;
+        }
+        if (gameOverSound != null) {
+            gameOverSound.stop();
+            gameOverSound.release();
+            gameOverSound = null;
         }
     }
 
@@ -183,6 +235,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(tick);
+        stopAllSounds();
         // save here (not in onStop): the activity below resumes BEFORE this
         // one stops, so saving in onStop would be too late for the main
         // screen to read the fresh values.
@@ -201,6 +254,9 @@ public class GameActivity extends AppCompatActivity implements BoardView.Actions
         super.onResume();
         if (!game.isGameOver()) {
             scheduleTick();
+            if (soundOn) {
+                startMusic();
+            }
         }
     }
 }

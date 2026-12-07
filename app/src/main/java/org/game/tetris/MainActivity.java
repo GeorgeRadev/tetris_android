@@ -19,6 +19,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String KEY_ROTATE_LEFT_ON_UP = "rotate_left_on_up";
     public static final String KEY_HIGH_SCORE = "high_score";
     public static final String KEY_LAST_SCORE = "last_score";
+    public static final String KEY_SOUND_ON = "sound_on";
 
     private TextView bestScoreValue;
     private TextView lastScoreValue;
@@ -37,6 +38,11 @@ public class MainActivity extends AppCompatActivity {
         boolean rotateLeft = prefs
                 .getBoolean(KEY_ROTATE_LEFT_ON_UP, true);
         updateSelection(selectLeft, selectRight, rotateLeft);
+
+        ImageButton selectSilent = (ImageButton) findViewById(R.id.silentSelect);
+        ImageButton selectSound = (ImageButton) findViewById(R.id.soundSelect);
+        boolean soundOn = prefs.getBoolean(KEY_SOUND_ON, true);
+        updateSelection(selectSound, selectSilent, soundOn);
         selectLeft.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -47,6 +53,18 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 selectDirection(false);
+            }
+        });
+        selectSound.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectSoundMode(true);
+            }
+        });
+        selectSilent.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectSoundMode(false);
             }
         });
 
@@ -82,5 +100,14 @@ public class MainActivity extends AppCompatActivity {
         int unselected = R.drawable.bg_rotate_unselected;
         selectLeft.setBackgroundResource(rotateLeft ? selected : unselected);
         selectRight.setBackgroundResource(!rotateLeft ? selected : unselected);
+    }
+
+    /** Radio behavior: exactly one button selected at all times. */
+    private void selectSoundMode(boolean soundOn) {
+        ImageButton selectSilent = (ImageButton) findViewById(R.id.silentSelect);
+        ImageButton selectSound = (ImageButton) findViewById(R.id.soundSelect);
+        updateSelection(selectSound, selectSilent, soundOn);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean(KEY_SOUND_ON, soundOn).apply();
     }
 }

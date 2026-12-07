@@ -119,6 +119,50 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- sound mode selector: silent or with sound during play -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:text="@string/sound_mode"
+                android:textColor="@color/textBlack"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/silentSelect"
+                    android:layout_width="80dp"
+                    android:layout_height="64dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_rotate_unselected"
+                    android:contentDescription="@string/silent"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_mute" />
+
+                <ImageButton
+                    android:id="@+id/soundSelect"
+                    android:layout_width="80dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_rotate_unselected"
+                    android:contentDescription="@string/with_sound"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_sound" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             android:id="@+id/startButton"
             android:layout_width="220dp"
